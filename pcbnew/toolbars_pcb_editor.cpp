@@ -392,6 +392,7 @@ std::optional<TOOLBAR_CONFIGURATION> PCB_EDIT_TOOLBAR_SETTINGS::DefaultToolbarCo
             config.AppendAction( PCB_ACTIONS::importNetlist );
 
         config.AppendAction( PCB_ACTIONS::runDRC )
+              .AppendAction( PCB_ACTIONS::exportFabricationPackage )
               .AppendAction( PCB_ACTIONS::editFootprintFields );
 
         config.AppendSeparator();

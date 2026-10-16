@@ -460,6 +460,7 @@ public:
 
     static TOOL_ACTION editFootprintFields;
 
+    static TOOL_ACTION exportFabricationPackage;
     static TOOL_ACTION generateGerbers;
     static TOOL_ACTION generateDrillFiles;
     static TOOL_ACTION generatePosFile;
