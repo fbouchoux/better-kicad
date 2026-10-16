@@ -755,7 +755,7 @@ protected:
      * Handle PCB editor Ctrl+mouse-wheel actions.
      *
      * During interactive routing the wheel steps Smart Vias through the copper stack.
-     * Otherwise, Ctrl+wheel adjusts selected-track width with a 0.01 mm step.
+     * Otherwise, Ctrl+wheel adjusts selected-track width with a 0.02 mm step.
      */
     void onCtrlMouseWheel( wxMouseEvent& aEvent );
 

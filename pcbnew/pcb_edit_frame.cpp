@@ -1146,7 +1146,7 @@ void PCB_EDIT_FRAME::onCtrlMouseWheel( wxMouseEvent& aEvent )
         return;
     }
 
-    const int step = pcbIUScale.mmToIU( 0.01 );
+    const int step = pcbIUScale.mmToIU( 0.02 );
     const int minimumWidth = pcbIUScale.mmToIU( 0.01 );
     const int direction = rotation > 0 ? 1 : -1;
     BOARD_COMMIT commit( this );
