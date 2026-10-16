@@ -8,6 +8,7 @@ set "KICAD_VCPKG_ROOT=%KICAD_BUILD_ROOT%\vcpkg_installed\x64-windows"
 set "KICAD_RELEASE_ROOT=%ProgramFiles%\KiCad\10.0"
 set "KICAD_RELEASE_DATA=%KICAD_RELEASE_ROOT%\share\kicad"
 set "KICAD_EXE=%KICAD_BUILD_ROOT%\kicad\kicad.exe"
+for %%D in ("%KICAD_SOURCE_ROOT%..\plugins") do set "KICAD_PYTHON_PLUGIN_ROOT=%%~fD"
 
 rem Save launcher options before subroutine calls replace the active batch arguments
 if /i "%~1"=="--check" set "KICAD_CHECK_ONLY=1"
@@ -47,6 +48,7 @@ for %%D in (
     "%KICAD_RELEASE_DATA%\template"
     "%KICAD_RELEASE_DATA%\scripting"
     "%KICAD_RELEASE_ROOT%\etc\fonts"
+    "%KICAD_PYTHON_PLUGIN_ROOT%"
 ) do if not exist "%%~D\" (
     echo.
     echo ERROR: Missing runtime directory
@@ -69,6 +71,7 @@ set "KICAD10_FOOTPRINT_DIR=%KICAD_RELEASE_DATA%\footprints"
 set "KICAD10_3DMODEL_DIR=%KICAD_RELEASE_DATA%\3dmodels"
 set "KICAD10_TEMPLATE_DIR=%KICAD_RELEASE_DATA%\template"
 set "KICAD10_SCRIPTING_DIR=%KICAD_RELEASE_DATA%\scripting"
+set "KICAD10_3RD_PARTY=%KICAD_PYTHON_PLUGIN_ROOT%"
 set "FONTCONFIG_PATH=%KICAD_RELEASE_ROOT%\etc\fonts"
 
 rem Isolate DLL lookup from the machine PATH so installed KiCad binaries cannot be loaded
@@ -89,6 +92,7 @@ echo   Footprints:        %KICAD10_FOOTPRINT_DIR%
 echo   3D models:         %KICAD10_3DMODEL_DIR%
 echo   Templates:         %KICAD10_TEMPLATE_DIR%
 echo   Scripting data:    %KICAD10_SCRIPTING_DIR%
+echo   Python plugins:    %KICAD10_3RD_PARTY%
 echo   Fontconfig:        %FONTCONFIG_PATH%
 echo   Machine PATH:      intentionally excluded from DLL lookup
 
