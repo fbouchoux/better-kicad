@@ -2856,6 +2856,8 @@ void FOOTPRINT_EDIT_FRAME::setupUIConditions()
     mgr->SetConditions( ACTIONS::pasteSpecial,           ENABLE( canPasteCond ) );
     mgr->SetConditions( ACTIONS::doDelete,               ENABLE( editableCond && cond.HasItems() ) );
     mgr->SetConditions( ACTIONS::duplicate,              ENABLE( editableCond && cond.HasItems() ) );
+    mgr->SetConditions( PCB_ACTIONS::duplicateMirrorH,   ENABLE( editableCond && cond.HasItems() ) );
+    mgr->SetConditions( PCB_ACTIONS::duplicateMirrorV,   ENABLE( editableCond && cond.HasItems() ) );
     mgr->SetConditions( ACTIONS::selectAll,              ENABLE( cond.HasItems() ) );
     mgr->SetConditions( ACTIONS::unselectAll,            ENABLE( cond.HasItems() ) );
 
