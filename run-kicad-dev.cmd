@@ -8,6 +8,7 @@ set "KICAD_VCPKG_ROOT=%KICAD_BUILD_ROOT%\vcpkg_installed\x64-windows"
 set "KICAD_RELEASE_ROOT=%ProgramFiles%\KiCad\10.0"
 set "KICAD_RELEASE_DATA=%KICAD_RELEASE_ROOT%\share\kicad"
 set "KICAD_EXE=%KICAD_BUILD_ROOT%\kicad\kicad.exe"
+for %%I in ("%KICAD_SOURCE_ROOT%..\plugins") do set "KICAD_PLUGIN_ROOT=%%~fI"
 
 rem Save launcher options before subroutine calls replace the active batch arguments
 if /i "%~1"=="--check" set "KICAD_CHECK_ONLY=1"
@@ -47,6 +48,7 @@ for %%D in (
     "%KICAD_RELEASE_DATA%\template"
     "%KICAD_RELEASE_DATA%\scripting"
     "%KICAD_RELEASE_ROOT%\etc\fonts"
+    "%KICAD_PLUGIN_ROOT%"
 ) do if not exist "%%~D\" (
     echo.
     echo ERROR: Missing runtime directory
@@ -71,6 +73,9 @@ set "KICAD10_TEMPLATE_DIR=%KICAD_RELEASE_DATA%\template"
 set "KICAD10_SCRIPTING_DIR=%KICAD_RELEASE_DATA%\scripting"
 set "FONTCONFIG_PATH=%KICAD_RELEASE_ROOT%\etc\fonts"
 
+rem Load workspace IPC plugins from the shared plugins folder; PCM installs also land here
+set "KICAD10_3RD_PARTY=%KICAD_PLUGIN_ROOT%"
+
 rem Isolate DLL lookup from the machine PATH so installed KiCad binaries cannot be loaded
 set "PATH=%KICAD_BUILD_ROOT%\kicad;%KICAD_BUILD_ROOT%\common;%KICAD_BUILD_ROOT%\api;%KICAD_BUILD_ROOT%\common\gal;%KICAD_BUILD_ROOT%\pcbnew;%KICAD_BUILD_ROOT%\eeschema;%KICAD_BUILD_ROOT%\gerbview;%KICAD_BUILD_ROOT%\cvpcb;%KICAD_BUILD_ROOT%\pagelayout_editor;%KICAD_BUILD_ROOT%\bitmap2component;%KICAD_BUILD_ROOT%\pcb_calculator;%KICAD_BUILD_ROOT%\3d-viewer\3d_cache\sg;%KICAD_BUILD_ROOT%\plugins\3d\idf;%KICAD_BUILD_ROOT%\plugins\3d\oce;%KICAD_BUILD_ROOT%\plugins\3d\vrml;%KICAD_VCPKG_ROOT%\bin;%PYTHONHOME%;%SystemRoot%\System32;%SystemRoot%;%SystemRoot%\System32\Wbem;%SystemRoot%\System32\WindowsPowerShell\v1.0"
 
@@ -90,6 +95,7 @@ echo   3D models:         %KICAD10_3DMODEL_DIR%
 echo   Templates:         %KICAD10_TEMPLATE_DIR%
 echo   Scripting data:    %KICAD10_SCRIPTING_DIR%
 echo   Fontconfig:        %FONTCONFIG_PATH%
+echo   IPC plugins:       %KICAD10_3RD_PARTY%
 echo   Machine PATH:      intentionally excluded from DLL lookup
 
 if defined KICAD_CHECK_ONLY (
