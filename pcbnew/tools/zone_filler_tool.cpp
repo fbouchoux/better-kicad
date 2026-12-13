@@ -18,7 +18,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-#include <chrono>
 #include <cstdint>
 #include <thread>
 #include <zone.h>
@@ -45,99 +44,6 @@
 #include <core/profile.h>
 #include <pcb_generator.h>
 #include <tools/generator_tool.h>
-
-
-namespace
-{
-
-constexpr std::chrono::milliseconds AUTO_REFILL_PROGRESS_DELAY( 1000 );
-
-
-/**
- * Delay creating a progress dialog until an operation has taken long enough to need one.
- */
-class DELAYED_WX_PROGRESS_REPORTER : public PROGRESS_REPORTER_BASE
-{
-public:
-    /**
-     * Create a reporter that waits before opening its progress dialog.
-     */
-    DELAYED_WX_PROGRESS_REPORTER( wxWindow* aParent, const wxString& aTitle, int aNumPhases,
-                                  int aCanAbort, std::chrono::milliseconds aDelay ) :
-            PROGRESS_REPORTER_BASE( aNumPhases ),
-            m_parent( aParent ),
-            m_title( aTitle ),
-            m_canAbort( aCanAbort ),
-            m_delay( aDelay ),
-            m_startTime( std::chrono::steady_clock::now() )
-    {
-    }
-
-    /**
-     * Update the pending or visible dialog title.
-     */
-    void SetTitle( const wxString& aTitle ) override
-    {
-        m_title = aTitle;
-
-        if( m_reporter )
-            m_reporter->SetTitle( aTitle );
-    }
-
-private:
-    /**
-     * Create the dialog after the delay and copy the accumulated progress into it.
-     */
-    bool updateUI() override
-    {
-        if( !m_reporter )
-        {
-            std::chrono::steady_clock::duration elapsed =
-                    std::chrono::steady_clock::now() - m_startTime;
-
-            if( elapsed < m_delay )
-                return true;
-
-            m_reporter = std::make_unique<WX_PROGRESS_REPORTER>(
-                    m_parent, m_title, m_numPhases.load(), m_canAbort );
-        }
-
-        // Copy the latest worker-thread state before refreshing the dialog
-        m_reporter->SetNumPhases( m_numPhases.load() );
-        m_reporter->BeginPhase( m_phase.load() );
-
-        int maxProgress = m_maxProgress.load();
-
-        if( maxProgress > 0 )
-            m_reporter->SetCurrentProgress( static_cast<double>( m_progress.load() ) / maxProgress );
-        else
-            m_reporter->SetMaxProgress( maxProgress );
-
-        wxString message;
-
-        {
-            std::lock_guard<std::mutex> guard( m_mutex );
-            message = m_rptMessage;
-        }
-
-        m_reporter->Report( message );
-
-        bool keepGoing = m_reporter->KeepRefreshing();
-        m_cancelled.store( !keepGoing || m_reporter->IsCancelled() );
-        return !m_cancelled.load();
-    }
-
-private:
-    wxWindow*                            m_parent;
-    wxString                             m_title;
-    int                                  m_canAbort;
-    std::chrono::milliseconds            m_delay;
-    std::chrono::steady_clock::time_point m_startTime;
-    std::unique_ptr<WX_PROGRESS_REPORTER> m_reporter;
-};
-
-} // namespace
-
 
 ZONE_FILLER_TOOL::ZONE_FILLER_TOOL() :
     PCB_TOOL_BASE( ZONE_FILLER_TOOL_NAME ),
@@ -382,10 +288,13 @@ int ZONE_FILLER_TOOL::ZoneFillDirty( const TOOL_EVENT& aEvent )
 
     board()->IncrementTimeStamp();    // Clear caches
 
-    BOARD_COMMIT                                  commit( this );
-    std::unique_ptr<DELAYED_WX_PROGRESS_REPORTER> reporter;
+    BOARD_COMMIT commit( this );
+    wxString     title = wxString::Format( _( "Refill %d Zones" ), (int) toFill.size() );
+
+    DELAYED_PROGRESS_REPORTER reporter( frame, title, 5, PR_CAN_ABORT, std::chrono::seconds( 2 ) );
 
     m_filler = std::make_unique<ZONE_FILLER>( board(), &commit );
+    m_filler->SetProgressReporter( &reporter );
 
     if( !board()->GetDesignSettings().m_DRCEngine->RulesValid() )
     {
@@ -402,12 +311,6 @@ int ZONE_FILLER_TOOL::ZoneFillDirty( const TOOL_EVENT& aEvent )
         infobar->ShowMessageFor( _( "Zone fills may be inaccurate.  DRC rules contain errors." ), 10000,
                                  wxICON_WARNING );
     }
-
-    // Keep quick automatic fills silent and show progress only when the work takes noticeable time
-    wxString title = wxString::Format( _( "Refill %d Zones" ), (int) toFill.size() );
-    reporter = std::make_unique<DELAYED_WX_PROGRESS_REPORTER>(
-            frame, title, 5, PR_CAN_ABORT, AUTO_REFILL_PROGRESS_DELAY );
-    m_filler->SetProgressReporter( reporter.get() );
 
     bool                        filled = m_filler->Fill( toFill );
     std::vector<PCB_GENERATOR*> regenerated;
