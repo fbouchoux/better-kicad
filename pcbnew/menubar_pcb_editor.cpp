@@ -152,6 +152,8 @@ void PCB_EDIT_FRAME::doReCreateMenuBar()
     submenuFabOutputs->SetTitle( _( "Fabrication Outputs" ) );
     submenuFabOutputs->SetIcon( BITMAPS::fabrication );
 
+    submenuFabOutputs->Add( PCB_ACTIONS::exportFabricationPackage );
+    submenuFabOutputs->AppendSeparator();
     submenuFabOutputs->Add( PCB_ACTIONS::generateGerbers );
     submenuFabOutputs->Add( PCB_ACTIONS::generateDrillFiles );
     submenuFabOutputs->Add( PCB_ACTIONS::generateIPC2581File );

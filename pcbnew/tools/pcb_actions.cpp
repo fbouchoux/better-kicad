@@ -1749,6 +1749,13 @@ TOOL_ACTION PCB_ACTIONS::editFootprintFields( TOOL_ACTION_ARGS()
         .Tooltip( _( "Edit a table of fields from all footprints in the board" ) )
         .Icon( BITMAPS::spreadsheet ) );
 
+TOOL_ACTION PCB_ACTIONS::exportFabricationPackage( TOOL_ACTION_ARGS()
+        .Name( "pcbnew.EditorControl.exportFabricationPackage" )
+        .Scope( AS_GLOBAL )
+        .FriendlyName( _( "Fabrication Package..." ) )
+        .Tooltip( _( "Generate Gerbers, placement data, assembly drawings and an Excel BOM" ) )
+        .Icon( BITMAPS::post_gerber ) );
+
 TOOL_ACTION PCB_ACTIONS::generateGerbers( TOOL_ACTION_ARGS()
         .Name( "pcbnew.EditorControl.generateGerbers" )
         .Scope( AS_GLOBAL )

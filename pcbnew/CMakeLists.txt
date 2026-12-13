@@ -92,6 +92,7 @@ set( PCBNEW_DIALOGS
     dialogs/dialog_export_step_process_base.cpp
     dialogs/dialog_export_vrml.cpp
     dialogs/dialog_export_vrml_base.cpp
+    dialogs/dialog_fabrication_package.cpp
     dialogs/dialog_find.cpp
     dialogs/dialog_find_base.cpp
     dialogs/dialog_find_by_properties.cpp
@@ -308,6 +309,7 @@ set( PCBNEW_EXPORTERS
     exporters/u3d/data_block.cpp
     exporters/u3d/writer.cpp
     exporters/exporter_vrml.cpp
+    exporters/fabrication_package_exporter.cpp
     exporters/place_file_exporter.cpp
     exporters/gendrill_excellon_writer.cpp
     exporters/gendrill_writer_base.cpp

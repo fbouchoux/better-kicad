@@ -51,6 +51,7 @@
 #include <dialogs/dialog_page_settings.h>
 #include <dialogs/dialog_update_pcb.h>
 #include <dialogs/dialog_assign_netclass.h>
+#include <dialogs/dialog_fabrication_package.h>
 #include <dialogs/dialog_footprint_fields_table.h>
 #include <dialog_plot.h>
 #include <dialogs/dialog_find_by_properties.h>
@@ -86,6 +87,7 @@
 #include <wx/filedlg.h>
 #include <wx/msgdlg.h>
 #include <wx/log.h>
+#include <wx/utils.h>
 
 #include <widgets/legacyfiledlg_netlist_options.h>
 
@@ -604,6 +606,70 @@ int BOARD_EDITOR_CONTROL::EditFootprintFields( const TOOL_EVENT& aEvent )
 
     dlg->ShowEditTab();
 
+    return 0;
+}
+
+
+/**
+ * Show the combined fabrication dialog and generate its selected outputs.
+ */
+int BOARD_EDITOR_CONTROL::ExportFabricationPackage( const TOOL_EVENT& aEvent )
+{
+    BOARD* board = m_frame->GetBoard();
+
+    if( board->GetFileName().IsEmpty() )
+    {
+        m_frame->ShowInfoBarError( _( "The PCB must be saved before exporting fabrication files." ) );
+        return 0;
+    }
+
+    // Keep the complete manufacturing package in a dedicated project subdirectory
+    wxFileName boardFile( board->GetFileName() );
+    wxFileName outputDirectory;
+    outputDirectory.AssignDir( boardFile.GetPath() );
+    outputDirectory.AppendDir( wxS( "Prod" ) );
+    DIALOG_FABRICATION_PACKAGE dialog( m_frame, outputDirectory.GetPath() );
+
+    if( dialog.ShowModal() != wxID_OK )
+        return 0;
+
+    FABRICATION_PACKAGE_OPTIONS options = dialog.GetOptions();
+
+    // Refresh copper fills before plotting fabrication artwork, and never ship Gerbers from a cancelled fill
+    if( options.generateGerbers )
+    {
+        ZONE_FILLER_TOOL* zoneFiller = m_toolMgr->GetTool<ZONE_FILLER_TOOL>();
+
+        if( zoneFiller && !zoneFiller->FillAllZones( m_frame ) )
+        {
+            m_frame->ShowInfoBarWarning( _( "Zone fill was cancelled or failed; no fabrication files were generated." ) );
+            return 0;
+        }
+    }
+
+    FABRICATION_PACKAGE_EXPORTER exporter( m_frame );
+    std::vector<wxString>        generatedFiles;
+    wxString                     error;
+    bool                         success;
+
+    {
+        wxBusyCursor busy;
+        success = exporter.Export( options, generatedFiles, error );
+    }
+
+    if( !success )
+    {
+        DisplayErrorMessage( m_frame, _( "Fabrication export failed." ), error );
+        return 0;
+    }
+
+    // Present one compact completion message with every generated output
+    wxString message = _( "Fabrication files generated successfully:" );
+
+    for( const wxString& file : generatedFiles )
+        message += wxS( "\n\n" ) + file;
+
+    wxMessageBox( message, _( "Export Fabrication Files" ), wxOK | wxICON_INFORMATION, m_frame );
     return 0;
 }
 
@@ -2407,6 +2473,7 @@ void BOARD_EDITOR_CONTROL::setTransitions()
     Go( &BOARD_EDITOR_CONTROL::ImportSpecctraSession,  PCB_ACTIONS::importSpecctraSession.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::ExportSpecctraDSN,      PCB_ACTIONS::exportSpecctraDSN.MakeEvent() );
     Go( &BOARD_EDITOR_CONTROL::EditFootprintFields,    PCB_ACTIONS::editFootprintFields.MakeEvent() );
+    Go( &BOARD_EDITOR_CONTROL::ExportFabricationPackage, PCB_ACTIONS::exportFabricationPackage.MakeEvent() );
 
     if( ADVANCED_CFG::GetCfg().m_ShowPcbnewExportNetlist && m_frame && m_frame->GetExportNetlistAction() )
         Go( &BOARD_EDITOR_CONTROL::ExportNetlist, m_frame->GetExportNetlistAction()->MakeEvent() );

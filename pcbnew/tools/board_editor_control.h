@@ -72,6 +72,7 @@ public:
     int ExportSpecctraDSN( const TOOL_EVENT& aEvent );
     int ExportNetlist( const TOOL_EVENT& aEvent );
     int EditFootprintFields( const TOOL_EVENT& aEvent );
+    int ExportFabricationPackage( const TOOL_EVENT& aEvent );
     int GenerateDrillFiles( const TOOL_EVENT& aEvent );
     int GeneratePosFile( const TOOL_EVENT& aEvent );
     int GenerateBOM( const TOOL_EVENT& aEvent );
