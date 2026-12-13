@@ -834,8 +834,8 @@ bool writeGerberArchive( PCB_EDIT_FRAME* aFrame, const FABRICATION_PACKAGE_OPTIO
         return false;
     }
 
-    // Match the fabrication plugin's copper, paste, silk, mask, fab, User.1 and outline layer set
-    LSET allowedLayers = LSET::AllCuMask() | LSET( { F_Paste, B_Paste, F_SilkS, B_SilkS, F_Mask, B_Mask, F_Fab, B_Fab, User_1, Edge_Cuts } );
+    // Export manufacturing artwork without the front and back fabrication documentation layers
+    LSET allowedLayers = LSET::AllCuMask() | LSET( { F_Paste, B_Paste, F_SilkS, B_SilkS, F_Mask, B_Mask, User_1, Edge_Cuts } );
     LSET layers = board->GetEnabledLayers() & allowedLayers;
 
     if( layers.none() )
