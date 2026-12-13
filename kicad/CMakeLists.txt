@@ -111,6 +111,9 @@ if( WIN32 )
         mingw_resource_compiler( kicad )
     else()
         set( KICAD_RESOURCES ${CMAKE_SOURCE_DIR}/resources/msw/kicad.rc )
+
+        # Ensure manifest changes recompile the Windows resource
+        set_source_files_properties( ${KICAD_RESOURCES} PROPERTIES OBJECT_DEPENDS "${CMAKE_SOURCE_DIR}/resources/msw/manifests/dpi_aware_pmv2.manifest" )
     endif()
 endif()
 
